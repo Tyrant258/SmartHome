@@ -1,0 +1,7 @@
+.venv/
+.idea/
+__pycache__/
+*.pyc
+home/my_rules.*
+HomeSense.html
+归档/SmartHome.bundle

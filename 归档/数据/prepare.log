@@ -1,0 +1,5 @@
+train audio Counter({0: 103, 5: 101, 2: 100, 3: 98, 4: 98, 6: 96, 1: 92})
+test audio Counter({6: 24, 2: 19, 1: 18, 5: 18, 4: 17, 0: 16, 3: 13})
+train pose Counter({2: 420, 1: 420, 0: 420})
+test pose Counter({1: 85, 2: 85, 0: 85})
+Counter({('har', 'train'): 7352, ('env', 'train'): 4229, ('hand', 'train'): 3827, ('har', 'test'): 2947, ('env', 'test'): 1638, ('pose', 'train'): 1260, ('hand', 'test'): 960, ('audio', 'train'): 688, ('pose', 'test'): 255, ('audio', 'test'): 125})

@@ -1,0 +1,8 @@
+﻿模态,来源,训练条数,测试条数,划分与用途,处理步骤,来源文件,下载地址,文件 SHA-256
+语音,Fluent Speech Commands,592,101,六种英文指令，按官方训练集和测试集分开，核对说话人不重叠,16 kHz 单声道，截静音、降噪、对数梅尔频谱、标准化与插值至 40×96,fluent.tar.gz,https://huggingface.co/datasets/leo19941227/fluent_speech_commands/resolve/main/fluent.tar.gz,c9fd67f2efa078daa84daddcad2de937eb96581c140e3131ed8cd06fbae9ba1b
+语音,LibriSpeech dev-clean-2,96,0,无关朗读训练集，每名说话人最多 6 条,同 FSC，类别编号 6,librispeech.tar.gz,https://www.openslr.org/resources/31/dev-clean-2.tar.gz,176ec501490eced2d6c1f89f4f0ddc7dfe799e649e5322f8ba49fe3ff50c8012
+语音,LibriSpeech test-clean,0,24,无关朗读测试集，每名说话人最多 6 条,同 FSC，类别编号 6,openslr.tar.gz,https://www.openslr.org/resources/12/test-clean.tar.gz,39fde525e59672dc6d1551919b1478f724438a95aa55f874b576be21967e6c23
+手势,kinivi 手势关键点,3827,960,每类按原顺序保留末尾约 20% 测试,读取已有的 21 个手部关键点，按 2×21 排列,key.csv,https://raw.githubusercontent.com/kinivi/hand-gesture-recognition-mediapipe/main/model/keypoint_classifier/keypoint.csv,b26bd6a7cf83b5658ff19d998844a0208432ffbcf3f91acd1bbd4cd73ab54059
+姿态,COCO Keypoints 2017，Ultralytics 转换版,1260,255,训练用 train2017，测试用 val2017,筛选可见关键点，髋部中心归一化，几何弱标注屈膝、直立、举手,coco-pose.zip,https://github.com/ultralytics/assets/releases/download/v0.0.0/coco2017labels-pose.zip,a088116a01f10202d3697467a1d43b26c1cfe3f76dc997ac3f57f6a0c0bece86
+环境,UCI Occupancy Detection,4229,1638,datatraining.txt 训练，datatest.txt 测试,选取温度、湿度、光照，基于训练集标准化，用占用标签训练决策树,occ.zip,https://archive.ics.uci.edu/static/public/357/occupancy+detection.zip,4ae3f46aa98eedff564a9f6924d1635173e2fd2c816004342a9be93076d3a81a
+辅助活动,UCI HAR,7352,2947,按原训练与测试文件拆分，不计入四模态总量,提取前六项手机运动特征，标签减一，未用于室内环境训练,har.zip,https://archive.ics.uci.edu/static/public/240/human+activity+recognition+using+smartphones.zip,c00b803081a5c797cd5e4b83700a9810b38d53d9d84e01917e090e1fdbc81031
