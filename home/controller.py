@@ -2,14 +2,13 @@
 
 import json
 import math
-import threading
 import time
 from pathlib import Path
 
-from mqtt_loop import Loop
+from .mqtt_loop import Loop
 
 ROOT = Path(__file__).resolve().parent
-B = json.loads((ROOT / "model/bundle.json").read_text())
+B = json.loads((ROOT / "model/bundle.json").read_text(encoding="utf-8"))
 NAMES = ["休息", "观影", "睡眠", "阅读", "会客", "用餐"]
 DEFAULT = [
     [22, 40, 0, 26],
@@ -76,7 +75,6 @@ class Home:
 
     def __init__(self, path=ROOT / "my_rules.json"):
         self.path = path
-        self.lock = threading.RLock()
         self.rules = (
             json.loads(path.read_text(encoding="utf8"))
             if path.exists()
@@ -86,25 +84,9 @@ class Home:
         )
         self.bus = Loop()
         self.env = [26, 52, 180]
-        self.updated = 0
         self.log = []
         self.devices = {}
         self.result = None
-
-    def status(self):
-        with self.lock:
-            return {
-                "rules": self.rules,
-                "env": self.env,
-                "fresh": time.monotonic() - self.updated < 30
-                if self.updated
-                else False,
-                "result": self.result,
-                "devices": self.devices,
-                "log": self.log,
-                "pair": B["pair"],
-                "words": B["words"],
-            }
 
     def update(self, d):
         index = integer(d["index"], 0, len(self.rules))
@@ -137,43 +119,33 @@ class Home:
         tmp.replace(self.path)
         self.rules = rules
 
-    def handle(self, route, d):
-        with self.lock:
-            if route == "/sensor":
-                self.env = sensors(d["env"])
-                self.updated = time.monotonic()
-            elif route == "/save":
-                self.update(d)
-            elif route == "/delete":
-                i = integer(d["index"], 6, len(self.rules) - 1)
-                self.save(self.rules[:i] + self.rules[i + 1 :])
-            elif route == "/run":
-                self.run(d)
-            else:
-                raise ValueError("未知请求")
-            return self.status()
+    def delete(self, index):
+        i = integer(index, 6, len(self.rules) - 1)
+        self.save(self.rules[:i] + self.rules[i + 1 :])
 
-    def run(self, d):
+    def sample(self, index):
+        """将一个场景的预设口令、手势和姿态送入融合模型。"""
+        key = self.rules[index].get("trigger") or [index, *B["pair"][index]]
+        return self.run(key)
+
+    def run(self, signals, prediction=None):
+        """处理样例或采集结果。分数不足时不发送消息。"""
         start = time.perf_counter()
-        if d.get("useSensor"):
-            if not self.status()["fresh"]:
-                raise ValueError("传感器超过 30 秒未更新，请重新采集")
-        elif "env" in d:
-            self.env = sensors(d["env"])
-            self.updated = 0
-        idx = d["signals"]
+        idx = list(signals)
         if len(idx) != 3:
             raise ValueError("需要三种行为信号")
-        standard = [
-            B["prototypes"][k][integer(v, 0, m)]
-            for k, v, m in zip(["audio", "hand", "pose"], idx, [6, 3, 2])
-        ]
-        codes = d.get("codes", standard)
-        probs, occ = infer(codes, self.env)
-        best = probs.index(max(probs))
-        score = max(probs)
-        if "prediction" in d:
-            best, score = d["prediction"]
+        for v, m in zip(idx, [6, 3, 2]):
+            integer(v, 0, m)
+        if prediction is None:
+            codes = [
+                B["prototypes"][k][v] for k, v in zip(("audio", "hand", "pose"), idx)
+            ]
+            probs, occ = infer(codes, self.env)
+            best = probs.index(max(probs))
+            score = max(probs)
+        else:
+            _, occ = normalize(self.env)
+            best, score = prediction
             integer(best, 0, 5)
             if not 0 <= score <= 1:
                 raise ValueError("模型分数异常")
@@ -215,7 +187,7 @@ class Home:
             "confidence": None if custom is not None or idx[0] == 6 else score,
             "source": "自定义规则"
             if custom is not None
-            else ("文件或实时采集" if "prediction" in d else "样例特征"),
+            else ("文件或实时采集" if prediction is not None else "样例特征"),
             "recognized": NAMES[best] if idx[0] != 6 else "非指令",
             "occupied": occ,
             "accepted": not reject,
@@ -225,3 +197,4 @@ class Home:
             "clock": time.strftime("%H:%M:%S"),
         }
         self.log = [self.result] + self.log[:9]
+        return self.result

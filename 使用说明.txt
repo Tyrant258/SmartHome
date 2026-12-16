@@ -1,0 +1,34 @@
+﻿智能家居 · 命令行简化版
+
+1. 解压整个文件夹。Windows 安装 Python 3.10 或以上版本后，双击“启动.bat”。
+   在 PyCharm 中可直接打开 SmartHome_CLI 文件夹，右键 main.py 选择 Run。
+   基础演示离线运行，不需要安装第三方库或单独启动 MQTT 服务。
+
+2. 输入 2 再按回车，查看观影场景。灯光 0%，窗帘开度 0%，音量 45%，空调 25℃。
+   输入 A 依次运行六种预设，输入 0 退出。也可在终端执行 python main.py --demo。
+   输入 E 再输入 30 80 60，表示 30℃、80% 相对湿度、60 lx。之后选择 4 阅读，
+   预期灯光 85%、空调 24℃、除湿开启。当次运行会保留环境读数。
+
+3. 输入 M，按提示提供口令、手势、姿态三个编号，如 2 4 1。无关语音维持原状态。
+   输入 S 修改设备参数。输入 + 新增场景。例如夜间起身，输入组合 1 1 2，
+   参数 12 0 0 25，回车使用固定值。保存后可用新编号执行。S 菜单中输入 - 可删除自定义场景。
+   自定义组合优先于预设。设置存放在 home/my_rules.json，关闭后可将该文件改名以恢复默认值。
+
+4. X 菜单只在需要时使用。文件和实时采集建议使用 Python 3.12，在项目目录执行
+      python -m pip install -r home/requirements.txt
+   X → 1 依次输入一段英文语音和两张图片的本地路径（录音、手部图、全身图）。
+   X → 2 需要摄像头和麦克风。确认后录制三秒，媒体仅在本机内存处理。
+   X → 3 可读取串口环境数据，单独使用该功能只需安装 pyserial。9600 波特率，
+   单片机每行发送温度、湿度、照度，例如 26.5,55.2,180。读取后选择场景执行。
+   预设英文口令依次为 Quieter、Play、Switch off the lights、Bring the newspaper、
+   Lights on 和 Turn the lights on in the kitchen。任意中文语音不在训练范围内。
+
+5. 需要测试可执行 python -m unittest home.test。基础演示使用随附模型的类别代表特征，
+   设备通过本机 MQTT 回环模拟。分数未经校准，演示结果不能作为实地准确率。
+   原始数据不随包分发。语音使用 FSC 和 LibriSpeech，手势使用 kinivi 的公开关键点，
+   姿态取自 COCO，室内数据来自 UCI Occupancy Detection。仅供非商业教学实验。
+   可选训练请按 home/train_example.csv 格式填写 home/train.csv。文件路径相对 home，
+   样例表中是示意路径。t、rh、lux 为温度、湿度和照度。CSV 中的 a、h、p、scene 均从 0 编号，
+   分别对应口令、手势、姿态、场景，取命令行菜单编号减 1。无关语音 a=6，scene=-1。
+   在根目录运行 python -m home.model_input --train。新权重放入 home/trained，重启后 X 选项
+   优先使用它们。六种预设继续使用 home/model 下的随附参数。

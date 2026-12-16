@@ -91,7 +91,7 @@ class Loop:
         sv.daemon_threads = True
         sv.lock = threading.RLock()
         sv.subs = {}
-        threading.Thread(target=sv.serve_forever, daemon=True).start()
+        threading.Thread(target=sv.serve_forever, args=(0.05,), daemon=True).start()
         self.ctrl = self.client("controller", "home/state")
         self.device = self.client("house", "home/set")
         self.state = {}

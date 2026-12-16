@@ -1,4 +1,4 @@
-"""选装模块。只有主动点击采集按钮后才调用麦克风、摄像头或串口。"""
+"""选装模块。只有主动选择采集后才调用麦克风、摄像头或串口。"""
 
 import io
 import time
@@ -52,9 +52,3 @@ def capture_inputs(index=0, notify=print):
     sf.write(stream, audio, 16000, format="WAV")
     stream.seek(0)
     return stream, frame, frame
-
-
-if __name__ == "__main__":
-    from model_input import predict
-
-    print(predict([26, 52, 180], *capture_inputs()))
