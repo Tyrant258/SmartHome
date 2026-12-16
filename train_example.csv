@@ -1,0 +1,7 @@
+﻿wav,hand,body,t,rh,lux,a,h,p,scene
+audio/000.wav,hand/000.jpg,body/000.jpg,26,52,180,0,1,0,0
+audio/001.wav,hand/001.jpg,body/001.jpg,26,52,180,1,3,0,1
+audio/002.wav,hand/002.jpg,body/002.jpg,26,52,180,2,1,1,2
+audio/003.wav,hand/003.jpg,body/003.jpg,26,52,180,3,2,0,3
+audio/004.wav,hand/004.jpg,body/004.jpg,26,52,180,4,0,2,4
+audio/005.wav,hand/005.jpg,body/005.jpg,26,52,180,5,0,1,5
